@@ -221,7 +221,7 @@ The restore procedure is in [backup.md](backup.md).
 
 ## 12. Set up updates
 
-New images are published whenever a release is published, and when a scheduled rebuild finds a Debian update: nightly for `dev`, Sundays for `prod`, and at least every 28 days for both (README, [Releases and updates](../README.md#releases-and-updates)). `scripts/update.sh` brings the server up to date:
+New images are published whenever a release is published, and when a scheduled rebuild finds a Debian update: nightly for both `dev` and `prod`, and at least every 28 days for both (README, [Releases and updates](../README.md#releases-and-updates)). `scripts/update.sh` brings the server up to date:
 
 ```bash
 sudo scripts/update.sh run                     # once now, to see it work

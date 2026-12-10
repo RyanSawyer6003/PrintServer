@@ -22,7 +22,7 @@ Please don't open a public issue for a vulnerability.
 There are three kinds, and each is shipped differently.
 
 **1. A Debian package fix (most of them).** No release is made. The images are
-rebuilt on a fresh Debian base, nightly for `dev` and weekly for `prod`, and
+rebuilt on a fresh Debian base, nightly for both `dev` and `prod`, and
 are pushed only when something changed. Each rebuild also gets a
 `vX.Y.Z-YYYYMMDD` tag, which records which build has the fix. The published
 images are scanned daily for vulnerabilities that have a fix available.

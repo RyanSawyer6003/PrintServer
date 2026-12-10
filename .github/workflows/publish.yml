@@ -7,10 +7,11 @@
 # - Called by dev-release.yml with the weekly dev build's tag: the same as a
 #   release. (A release that a workflow creates doesn't trigger other
 #   workflows, so dev-release.yml calls this one directly.)
-# - Nightly: the current dev release again, on a fresh Debian base with
-#   current packages. Weekly: the same for the current prod release. Each is
-#   pushed only if it differs from the published image (scripts/ci/image-changed.sh),
-#   so a server updates when Debian ships a fix, not every night.
+# - Nightly: the current dev and prod releases again, on a fresh Debian base
+#   with current packages. Each is pushed only if it differs from the
+#   published image (scripts/ci/image-changed.sh), so a channel moves when
+#   Debian ships a fix, not every night, and a fix reaches both channels the
+#   next night instead of waiting up to a week for prod.
 # - By hand (Actions → Publish images → Run workflow): a rebuild of the
 #   channels chosen, with or without the check for changes.
 #
@@ -23,8 +24,7 @@ on:
   release:
     types: [published]
   schedule:
-    - cron: "23 6 * * *"     # nightly 06:23 UTC: the dev channel
-    - cron: "43 7 * * 0"     # Sundays 07:43 UTC: the prod channel
+    - cron: "23 6 * * *"     # nightly 06:23 UTC: the dev and prod channels
   workflow_dispatch:
     inputs:
       channels:
@@ -52,7 +52,6 @@ permissions:
 
 env:
   PROD_BRANCH: main           # stable: prod releases are tagged here
-  WEEKLY_CRON: "43 7 * * 0"   # must match the prod schedule above
 
 concurrency:
   group: publish
@@ -78,13 +77,12 @@ jobs:
           EVENT: ${{ inputs.release_tag && 'release' || github.event_name }}
           RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
           PRERELEASE: ${{ inputs.release_tag && inputs.prerelease || github.event.release.prerelease }}
-          SCHEDULE: ${{ github.event.schedule }}
           DISPATCH_CHANNELS: ${{ github.event.inputs.channels }}
           DISPATCH_ONLY_IF_CHANGED: ${{ github.event.inputs.only_if_changed }}
         run: |
           case $EVENT in
             schedule)
-              if [ "$SCHEDULE" = "$WEEKLY_CRON" ]; then CHANNELS=prod; else CHANNELS=dev; fi
+              CHANNELS="dev prod"
               ONLY_IF_CHANGED=true ;;
             workflow_dispatch)
               CHANNELS=${DISPATCH_CHANNELS:-dev prod}
