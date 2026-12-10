@@ -10,16 +10,16 @@
 # Security tab still gets the images built by CI (ci.yml) for each branch.
 #
 # The run fails when a channel serves a high or critical vulnerability that has
-# a fix available, so GitHub sends its failed-workflow email. The nightly dev
-# rebuild and the weekly prod rebuild (publish.yml) pick the fix up on their
-# own; to ship it to prod sooner, run Actions → Publish images → prod.
+# a fix available, so GitHub sends its failed-workflow email. The nightly
+# rebuild of both channels (publish.yml) picks the fix up on its own once
+# Debian ships it; to ship it sooner, run Actions → Publish images.
 # Unfixed vulnerabilities are reported but never fail the run. The ignore list
 # is .grype.yaml on the default branch.
 name: Image scan
 
 on:
   schedule:
-    - cron: "7 9 * * *"      # daily 09:07 UTC, after the nightly and weekly rebuilds
+    - cron: "7 9 * * *"      # daily 09:07 UTC, after the nightly rebuild
   workflow_dispatch:
 
 permissions:
